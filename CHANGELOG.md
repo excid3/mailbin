@@ -1,5 +1,7 @@
 ### Unreleased
 
+* Keep Bcc recipients in stored emails so they show on the message page
+
 ### 1.2.2
 
 * Fix NameError for Mail when opening a message in a fresh process #124
