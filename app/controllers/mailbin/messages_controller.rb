@@ -19,8 +19,7 @@ module Mailbin
         part_type = Mime::Type.lookup(params[:part])
 
         if part = find_part(part_type)
-          response.content_type = part_type
-          render plain: part.decoded
+          render plain: part.decoded, content_type: part_type
         else
           head :not_found
         end
@@ -38,13 +37,9 @@ module Mailbin
     private
 
     def find_part(*formats)
-      formats.each do |format|
-        if part = @email.find_first_mime_type(format)
-          return part
-        end
-      end
-
-      if formats.any? { |f| @email.mime_type == f }
+      if @email.multipart?
+        formats.filter_map { |format| @email.find_first_mime_type(format) }.first
+      elsif formats.include?(@email.mime_type)
         @email
       end
     end

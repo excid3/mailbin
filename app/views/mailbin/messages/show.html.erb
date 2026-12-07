@@ -55,7 +55,7 @@
     <dt>Format:</dt>
     <% if @email.html_part && @email.text_part %>
       <dd>
-        <select id="part" onchange="refreshBody();">
+        <select id="part" onchange="refreshBody(this.value);">
           <option <% if request.format == Mime[:html] %>selected<% end %> value="<%= part_query('text/html') %>">View as HTML email</option>
           <option <% if request.format == Mime[:text] %>selected<% end %> value="<%= part_query('text/plain') %>">View as plain-text email</option>
         </select>
@@ -96,8 +96,7 @@
 <% end %>
 
 <script>
-  function refreshBody() {
-    var part = document.querySelector("select#part").value;
+  function refreshBody(part) {
     document.getElementsByName("messageBody")[0].contentWindow.location = "?" + part;
 
     var format = /html/.test(part) ? ".html" : ".txt";

@@ -46,6 +46,17 @@ class MessagesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Hi, find me in app/views/user_mailer/welcome.text.erb"
   end
 
+  test "show renders a single-part message" do
+    mail = Mail.new(from: "from@example.org", to: "to@example.org", subject: "Plain", body: "Just text")
+    Mailbin::DeliveryMethod.new(Mailbin.settings).deliver!(mail)
+
+    get "/mailbin/messages/#{mail.message_id}"
+    assert_select "iframe[src=?]", "?part=text%2Fplain"
+
+    get "/mailbin/messages/#{mail.message_id}?part=text%2Fplain"
+    assert_equal "Just text", response.body
+  end
+
   test "show returns not found when the part does not exist" do
     get "/mailbin/messages/#{@mail.message_id}?part=application%2Fjson"
     assert_response :not_found
