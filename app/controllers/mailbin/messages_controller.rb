@@ -14,7 +14,6 @@ module Mailbin
 
     def show
       @email = Mailbin.find(params[:id])
-      @inline_attachments, @attachments = @email.attachments.partition(&:inline?)
 
       if params[:part]
         part_type = Mime::Type.lookup(params[:part])
@@ -23,10 +22,11 @@ module Mailbin
           response.content_type = part_type
           render plain: part.decoded
         else
-          raise AbstractController::ActionNotFound, "Email part '#{part_type}' not found in #{params[:id]}"
+          head :not_found
         end
       else
         @part = find_part(request.format, Mime[:html], Mime[:text])
+        @inline_attachments, @attachments = @email.attachments.partition(&:inline?)
       end
     end
 
@@ -58,7 +58,7 @@ module Mailbin
     end
 
     def part_query(mime_type)
-      request.query_parameters.merge(part: mime_type).to_query
+      { part: mime_type }.to_query
     end
   end
 end

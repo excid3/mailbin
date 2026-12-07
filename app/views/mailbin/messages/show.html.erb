@@ -38,7 +38,7 @@
     <dt>Subject:</dt>
     <dd><strong id="subject"><%= @email.subject %></strong></dd>
 
-    <% if @attachments.any? || @inline_attachments.any? %>
+    <% if @email.attachments.any? %>
       <dt>Attachments:</dt>
       <dd>
         <% @attachments.each do |attachment| %>
@@ -66,22 +66,20 @@
       <dd></dd>
     <% end %>
 
-    <% if @email.header_fields.any? %>
-      <dt>Headers:</dt>
-      <dd>
-        <details>
-          <summary>Show all headers</summary>
-          <table class="headers">
-          <% @email.header_fields.each do |field| %>
-            <tr>
-              <th><%= field.name %>:</th>
-              <td><%= field.value %></td>
-            </tr>
-          <% end %>
-          </table>
-        </details>
-      </dd>
-    <% end %>
+    <dt>Headers:</dt>
+    <dd>
+      <details>
+        <summary>Show all headers</summary>
+        <table class="headers">
+        <% @email.header_fields.each do |field| %>
+          <tr>
+            <th><%= field.name %>:</th>
+            <td><%= field.value %></td>
+          </tr>
+        <% end %>
+        </table>
+      </details>
+    </dd>
 
     <dt>EML File:</dt>
     <% eml_path = Mailbin.location_for(params[:id]) %>
