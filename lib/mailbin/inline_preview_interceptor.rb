@@ -1,10 +1,9 @@
 module Mailbin
   class InlinePreviewInterceptor < ActionMailer::InlinePreviewInterceptor
     private
-      # Convert to base64 unless it's already done
+      # Stored emails are already transfer-encoded, so decode before embedding
       def data_url(part)
-        source = part.body.encoding == "base64" ? part.body.raw_source : strict_encode64(part.body.raw_source)
-        "data:#{part.mime_type};base64,#{source}"
+        "data:#{part.mime_type};base64,#{strict_encode64(part.body.decoded)}"
       end
   end
 end

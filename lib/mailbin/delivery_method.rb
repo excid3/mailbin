@@ -10,9 +10,7 @@ module Mailbin
       mail.message_id = SecureRandom.uuid
 
       FileUtils.mkdir_p(settings[:location])
-      File.open(location_for(mail), "w") do |file|
-        file.write(mail.encoded)
-      end
+      File.write(location_for(mail), mail.encoded)
     end
 
     private

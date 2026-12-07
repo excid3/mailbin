@@ -1,5 +1,8 @@
 ### Unreleased
 
+* Remove the locale switcher from the message page; stored emails cannot be re-rendered in another locale
+* Return 404 instead of raising NoMethodError when a message part is missing
+
 ### 1.2.2
 
 * Fix NameError for Mail when opening a message in a fresh process #124
