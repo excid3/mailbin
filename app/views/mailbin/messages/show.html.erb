@@ -11,11 +11,6 @@
       <dd id="smtp_from"><%= @email.smtp_envelope_from %></dd>
     <% end %>
 
-    <% if Set[*@email.to, *@email.cc, *@email.bcc] != Set[*@email.smtp_envelope_to] %>
-      <dt>SMTP-To:</dt>
-      <dd id="smtp_to"><%= @email.smtp_envelope_to.join(", ") %></dd>
-    <% end %>
-
     <dt>From:</dt>
     <dd id="from"><%= @email.header['from'] %></dd>
 
@@ -46,13 +41,13 @@
     <% if @attachments.any? || @inline_attachments.any? %>
       <dt>Attachments:</dt>
       <dd>
-        <% @attachments.each do |filename, attachment| %>
-          <%= link_to filename, attachment_url(attachment), download: filename %>
+        <% @attachments.each do |attachment| %>
+          <%= link_to attachment.filename, attachment_url(attachment), download: attachment.filename %>
         <% end %>
 
         <% if @inline_attachments.any? %>
-          (Inline: <% @inline_attachments.each do |filename, attachment| %>
-            <%= link_to filename, attachment_url(attachment), download: filename %><% end %>)
+          (Inline: <% @inline_attachments.each do |attachment| %>
+            <%= link_to attachment.filename, attachment_url(attachment), download: attachment.filename %><% end %>)
         <% end %>
       </dd>
     <% end %>
@@ -60,29 +55,18 @@
     <dt>Format:</dt>
     <% if @email.html_part && @email.text_part %>
       <dd>
-        <select id="part" onchange="refreshBody(false);">
+        <select id="part" onchange="refreshBody();">
           <option <% if request.format == Mime[:html] %>selected<% end %> value="<%= part_query('text/html') %>">View as HTML email</option>
           <option <% if request.format == Mime[:text] %>selected<% end %> value="<%= part_query('text/plain') %>">View as plain-text email</option>
         </select>
       </dd>
     <% elsif @part %>
-      <dd id="mime_type" data-mime-type="<%= part_query(@part.mime_type) %>"><%= @part.mime_type == 'text/html' ? 'HTML email' : 'plain-text email' %></dd>
+      <dd><%= @part.mime_type == 'text/html' ? 'HTML email' : 'plain-text email' %></dd>
     <% else %>
-      <dd id="mime_type" data-mime-type=""></dd>
+      <dd></dd>
     <% end %>
 
-    <% if I18n.available_locales.count > 1 %>
-      <dt>Locale:</dt>
-      <dd>
-        <select id="locale" onchange="refreshBody(true);">
-          <% I18n.available_locales.each do |locale| %>
-            <option <% if I18n.locale == locale %>selected<% end %> value="<%= locale_query(locale) %>"><%= locale %></option>
-          <% end %>
-        </select>
-      </dd>
-    <% end %>
-
-    <% unless @email.header_fields.nil? || @email.header_fields.empty? %>
+    <% if @email.header_fields.any? %>
       <dt>Headers:</dt>
       <dd>
         <details>
@@ -100,11 +84,12 @@
     <% end %>
 
     <dt>EML File:</dt>
-    <dd><%= link_to Mailbin.location_for(params[:id]), eml_url(@email), download: File.basename(Mailbin.location_for(params[:id])) %></dd>
+    <% eml_path = Mailbin.location_for(params[:id]) %>
+    <dd><%= link_to eml_path, eml_url(@email), download: File.basename(eml_path) %></dd>
   </dl>
 </header>
 
-<% if @part && @part.mime_type %>
+<% if @part %>
   <iframe name="messageBody" src="?<%= part_query(@part.mime_type) %>"></iframe>
 <% else %>
   <p>
@@ -113,30 +98,11 @@
 <% end %>
 
 <script>
-  function refreshBody(reload) {
-    var part_select = document.querySelector('select#part');
-    var locale_select = document.querySelector('select#locale');
-    var iframe = document.getElementsByName('messageBody')[0];
-    var part_param = part_select ?
-      part_select.options[part_select.selectedIndex].value :
-      document.querySelector('#mime_type').dataset.mimeType;
-    var locale_param = locale_select ? locale_select.options[locale_select.selectedIndex].value : null;
-    var fresh_location;
-    if (locale_param) {
-      fresh_location = '?' + part_param + '&' + locale_param;
-    } else {
-      fresh_location = '?' + part_param;
-    }
-    iframe.contentWindow.location = fresh_location;
+  function refreshBody() {
+    var part = document.querySelector("select#part").value;
+    document.getElementsByName("messageBody")[0].contentWindow.location = "?" + part;
 
-    var url = location.pathname.replace(/\.(txt|html)$/, '');
-    var format = /html/.test(part_param) ? '.html' : '.txt';
-    var state_to_replace = locale_param ? (url + format + '?' + locale_param) : (url + format);
-
-    if (reload) {
-      location.href = state_to_replace;
-    } else if (history.replaceState) {
-      window.history.replaceState({}, '', state_to_replace);
-    }
+    var format = /html/.test(part) ? ".html" : ".txt";
+    window.history.replaceState({}, "", location.pathname.replace(/\.(txt|html)$/, "") + format);
   }
 </script>
