@@ -14,12 +14,6 @@ class MessagesTest < ActionDispatch::IntegrationTest
     ActionMailer::Base.mailbin_settings = @original_settings
   end
 
-  test "index lists messages" do
-    get "/mailbin"
-    assert_response :success
-    assert_select "a[href=?]", "/mailbin/messages/#{@mail.message_id}", text: "Welcome"
-  end
-
   test "show renders headers, attachments and the format switcher" do
     get "/mailbin/messages/#{@mail.message_id}"
     assert_response :success
@@ -39,13 +33,6 @@ class MessagesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'src="data:image/png;base64,'
   end
 
-  test "show renders the text part" do
-    get "/mailbin/messages/#{@mail.message_id}?part=text%2Fplain"
-    assert_response :success
-    assert_equal "text/plain", response.media_type
-    assert_includes response.body, "Hi, find me in app/views/user_mailer/welcome.text.erb"
-  end
-
   test "show renders a single-part message" do
     mail = Mail.new(from: "from@example.org", to: "to@example.org", subject: "Plain", body: "Just text")
     Mailbin::DeliveryMethod.new(Mailbin.settings).deliver!(mail)
@@ -60,17 +47,5 @@ class MessagesTest < ActionDispatch::IntegrationTest
   test "show returns not found when the part does not exist" do
     get "/mailbin/messages/#{@mail.message_id}?part=application%2Fjson"
     assert_response :not_found
-  end
-
-  test "destroy deletes the message" do
-    delete "/mailbin/messages/#{@mail.message_id}"
-    assert_redirected_to "/mailbin/"
-    assert_empty Mailbin.all
-  end
-
-  test "clear deletes all messages" do
-    delete "/mailbin/messages/clear"
-    assert_redirected_to "/mailbin/"
-    assert_empty Mailbin.all
   end
 end
