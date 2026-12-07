@@ -1,5 +1,7 @@
 ### Unreleased
 
+* Remove the locale switcher from the message page; stored emails cannot be re-rendered in another locale
+* Return 404 instead of raising NoMethodError when a message part is missing
 * Keep Bcc recipients in stored emails so they show on the message page
 
 ### 1.2.2

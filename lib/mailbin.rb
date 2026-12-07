@@ -25,7 +25,7 @@ module Mailbin
     end
 
     def destroy_all
-      Dir.glob("*.eml", base: settings[:location]).map do |message_id|
+      Dir.glob("*.eml", base: settings[:location]).each do |message_id|
         destroy(message_id)
       end
     end

@@ -12,9 +12,7 @@ module Mailbin
       mail[:bcc]&.include_in_headers = true
 
       FileUtils.mkdir_p(settings[:location])
-      File.open(location_for(mail), "w") do |file|
-        file.write(mail.encoded)
-      end
+      File.write(location_for(mail), mail.encoded)
     end
 
     private
