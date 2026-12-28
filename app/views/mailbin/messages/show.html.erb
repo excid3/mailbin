@@ -87,14 +87,6 @@
   </dl>
 </header>
 
-<% if @part %>
-  <iframe name="messageBody" src="?<%= part_query(@part.mime_type) %>"></iframe>
-<% else %>
-  <p>
-    You are trying to preview an email that does not have any content.
-  </p>
-<% end %>
-
 <script>
   function refreshBody(part) {
     document.getElementsByName("messageBody")[0].contentWindow.location = "?" + part;
@@ -102,4 +94,28 @@
     var format = /html/.test(part) ? ".html" : ".txt";
     window.history.replaceState({}, "", location.pathname.replace(/\.(txt|html)$/, "") + format);
   }
+
+  function openLinksInNewTab(frame) {
+    var email = frame.contentDocument;
+
+    // WHY: a link can move the frame to another origin, whose document is out of reach
+    if (!email) return;
+
+    email.head.insertAdjacentHTML("afterbegin", "<base target=_blank>");
+
+    // WHY: when the email sets a base URL of its own, a # link leads to that page
+    if (email.baseURI === email.URL) {
+      email.querySelectorAll("a[href^='#']:not([target])").forEach(function(link) {
+        link.target = "_self";
+      });
+    }
+  }
 </script>
+
+<% if @part %>
+  <iframe name="messageBody" src="?<%= part_query(@part.mime_type) %>" onload="openLinksInNewTab(this)"></iframe>
+<% else %>
+  <p>
+    You are trying to preview an email that does not have any content.
+  </p>
+<% end %>

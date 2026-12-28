@@ -33,6 +33,18 @@ class MessagesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'src="data:image/png;base64,'
   end
 
+  test "show opens links in the message in a new tab" do
+    get "/mailbin/messages/#{@mail.message_id}"
+    assert_select "script", /<base target=_blank>/
+    assert_select "script ~ iframe[onload=?]", "openLinksInNewTab(this)"
+  end
+
+  test "show keeps links to a section of the message in the message" do
+    get "/mailbin/messages/#{@mail.message_id}"
+    assert_select "script", /a\[href\^='#'\]:not\(\[target\]\).*target = "_self"/m
+    assert_select "script", /if \(email\.baseURI === email\.URL\)/
+  end
+
   test "show renders a single-part message" do
     mail = Mail.new(from: "from@example.org", to: "to@example.org", subject: "Plain", body: "Just text")
     Mailbin::DeliveryMethod.new(Mailbin.settings).deliver!(mail)
